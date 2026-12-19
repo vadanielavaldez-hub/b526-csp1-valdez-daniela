@@ -15,7 +15,7 @@ public class AlbumView {
         this.scanner = scanner;
     }
 
-    public void showMenu() {
+    public void handleMenu() {
         while (true) {
             System.out.println("\n=== Album Menu ===");
             System.out.println("1. View Active Albums");
