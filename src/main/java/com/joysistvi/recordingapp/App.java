@@ -52,8 +52,8 @@ public class App {
             String choice = scanner.nextLine().trim();
             switch (choice) {
                 case "1" -> artistView.handleMenu();
-                case "2" -> albumView.showMenu();
-                case "3" -> songView.showMenu();
+                case "2" -> albumView.handleMenu();
+                case "3" -> songView.handleMenu();
                 case "0" -> {
                     System.out.println("Exiting...");
                     scanner.close();

@@ -15,7 +15,7 @@ public class SongView {
         this.scanner = scanner;
     }
 
-    public void showMenu() {
+    public void handleMenu() {
         while (true) {
             System.out.println("\n=== Song Menu ===");
             System.out.println("1. View Active Songs");
@@ -31,14 +31,14 @@ public class SongView {
 
             String input = scanner.nextLine().trim();
             switch (input) {
-                case "1" -> printSongs(songService.getAllActiveSongs());
-                case "2" -> printSongs(songService.getAllArchivedSongs());
-                case "3" -> addSong();
-                case "4" -> updateSong();
-                case "5" -> searchSong();
-                case "6" -> archiveSong();
-                case "7" -> restoreSong();
-                case "8" -> deleteSong();
+                case "1" -> displayAllSongs();
+                case "2" -> displayArchivedSongs();
+                case "3" -> promptCreateSong();
+                case "4" -> promptUpdateSong();
+                case "5" -> promptSearchSongs();
+                case "6" -> promptArchiveSong();
+                case "7" -> promptRestoreSong();
+                case "8" -> promptDeleteSong();
                 case "0" -> {
                     return;
                 }
@@ -47,7 +47,15 @@ public class SongView {
         }
     }
 
-    private void addSong() {
+    public void displayAllSongs() {
+        printSongs(songService.getAllActiveSongs(), "No active songs found.");
+    }
+
+    public void displayArchivedSongs() {
+        printSongs(songService.getAllArchivedSongs(), "No archived songs found.");
+    }
+
+    public void promptCreateSong() {
         System.out.print("Song title: ");
         String title = scanner.nextLine();
         System.out.print("Genre: ");
@@ -60,7 +68,14 @@ public class SongView {
         System.out.println(saved ? "Song added." : "Failed to add song.");
     }
 
-    private void updateSong() {
+    public void promptUpdateSong() {
+        List<Song> active = songService.getAllActiveSongs();
+        if (active == null || active.isEmpty()) {
+            System.out.println("No active songs to update.");
+            return;
+        }
+        printSongs(active, "No active songs found.");
+
         int id = readInt("Song ID to update: ");
         System.out.print("New song title: ");
         String title = scanner.nextLine();
@@ -74,33 +89,54 @@ public class SongView {
         System.out.println(updated ? "Song updated." : "Failed to update song.");
     }
 
-    private void searchSong() {
-        System.out.print("Keyword: ");
-        String keyword = scanner.nextLine();
-        printSongs(songService.searchSongs(keyword));
-    }
+    public void promptDeleteSong() {
+        List<Song> active = songService.getAllActiveSongs();
+        if (active == null || active.isEmpty()) {
+            System.out.println("No active songs to delete.");
+            return;
+        }
+        printSongs(active, "No active songs found.");
 
-    private void archiveSong() {
-        int id = readInt("Song ID to archive: ");
-        boolean ok = songService.archiveSong(id);
-        System.out.println(ok ? "Song archived." : "Failed to archive song.");
-    }
-
-    private void restoreSong() {
-        int id = readInt("Song ID to restore: ");
-        boolean ok = songService.restoreSong(id);
-        System.out.println(ok ? "Song restored." : "Failed to restore song.");
-    }
-
-    private void deleteSong() {
         int id = readInt("Song ID to delete permanently: ");
         boolean ok = songService.deleteSong(id);
         System.out.println(ok ? "Song deleted." : "Failed to delete song.");
     }
 
-    private void printSongs(List<Song> songs) {
+    public void promptArchiveSong() {
+        List<Song> active = songService.getAllActiveSongs();
+        if (active == null || active.isEmpty()) {
+            System.out.println("No active songs to archive.");
+            return;
+        }
+        printSongs(active, "No active songs found.");
+
+        int id = readInt("Song ID to archive: ");
+        boolean ok = songService.archiveSong(id);
+        System.out.println(ok ? "Song archived." : "Failed to archive song.");
+    }
+
+    public void promptRestoreSong() {
+        List<Song> archived = songService.getAllArchivedSongs();
+        if (archived == null || archived.isEmpty()) {
+            System.out.println("No archived songs to restore.");
+            return;
+        }
+        printSongs(archived, "No archived songs found.");
+
+        int id = readInt("Song ID to restore: ");
+        boolean ok = songService.restoreSong(id);
+        System.out.println(ok ? "Song restored." : "Failed to restore song.");
+    }
+
+    public void promptSearchSongs() {
+        System.out.print("Keyword: ");
+        String keyword = scanner.nextLine();
+        printSongs(songService.searchSongs(keyword), "No matching songs found.");
+    }
+
+    private void printSongs(List<Song> songs, String emptyMessage) {
         if (songs == null || songs.isEmpty()) {
-            System.out.println("No songs found.");
+            System.out.println(emptyMessage);
             return;
         }
         for (Song song : songs) {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/src/main/java/com/joysistvi/recordingapp/repository/ArtistRepositoryImpl.java" value="c6daea6e-ccf3-4d87-a973-40fa53a3d05a" />
+    <file url="file://$PROJECT_DIR$/src/main/java/com/joysistvi/recordingapp/repository/SongRepositoryImpl.java" value="c6daea6e-ccf3-4d87-a973-40fa53a3d05a" />
+  </component>
+</project>

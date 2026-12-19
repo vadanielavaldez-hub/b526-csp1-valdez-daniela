@@ -198,7 +198,7 @@ public class AlbumRepositoryImpl implements AlbumRepository {
                 rs.getInt("year"),
                 rs.getInt("artist_id"),
                 rs.getString("artist_name"),
-                rs.getInt("is_archived") == 1
+                rs.getBoolean("is_archived")
         );
     }
 }
