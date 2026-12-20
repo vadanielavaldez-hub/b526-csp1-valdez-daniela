@@ -9,6 +9,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+// IS-A Relationship
+// HAS-A Relationship
 public class ArtistRepositoryImpl implements ArtistRepository {
 
     // Composition
@@ -165,24 +167,25 @@ public class ArtistRepositoryImpl implements ArtistRepository {
 
     @Override
     public Artist findById(int id) {
-        String query = "SELECT id, name FROM artists WHERE id = ? AND is_archived = 0";
+
+        String query = "SELECT * FROM artists WHERE id = ? and is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
-             PreparedStatement prep = conn.prepareStatement(query)) {
+             PreparedStatement prep = conn.prepareStatement(query)){
 
             prep.setInt(1, id);
 
+
             try (ResultSet res = prep.executeQuery()) {
                 if (res.next()) {
-                    return new Artist(
-                            res.getInt("id"),
-                            res.getString("name")
-                    );
+                    return new Artist(res.getInt("id"),
+                            res.getString("name"));
                 }
             }
-        } catch (SQLException e) {
-            System.out.println("Repository Error (findById): " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Repository Error(findyById): " + e.getMessage());
         }
+
         return null;
     }
 }

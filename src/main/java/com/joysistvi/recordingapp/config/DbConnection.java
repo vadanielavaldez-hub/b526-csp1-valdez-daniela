@@ -7,7 +7,7 @@ import java.sql.SQLException;
 // Database connection logic
 public class DbConnection {
 
-    private final static String URL = "jdbc:mysql://localhost:3306/studio_db";
+    private final static String URL = "jdbc:mysql://localhost:3306/recording_studio_db";
     private final static String USERNAME = "root";
     private final static String PASSWORD = "";
 

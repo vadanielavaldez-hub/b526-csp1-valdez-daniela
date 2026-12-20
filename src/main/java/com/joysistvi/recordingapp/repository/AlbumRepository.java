@@ -1,11 +1,11 @@
 package com.joysistvi.recordingapp.repository;
 
 import com.joysistvi.recordingapp.model.Album;
+import com.joysistvi.recordingapp.model.Artist;
+
 import java.util.List;
 
-// Repository(Data Tier) -> Data Access Logic and Data Persistence
 public interface AlbumRepository {
-
     List<Album> findAllActive();
     List<Album> findAllArchived();
     boolean save(Album album);
@@ -15,4 +15,5 @@ public interface AlbumRepository {
     boolean restoreById(int id);
     List<Album> searchByName(String keyword);
     Album findById(int id);
+
 }

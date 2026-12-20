@@ -3,9 +3,7 @@ package com.joysistvi.recordingapp.repository;
 import com.joysistvi.recordingapp.model.Song;
 import java.util.List;
 
-// Repository(Data Tier) -> Data Access Logic and Data Persistence
 public interface SongRepository {
-
     List<Song> findAllActive();
     List<Song> findAllArchived();
     boolean save(Song song);

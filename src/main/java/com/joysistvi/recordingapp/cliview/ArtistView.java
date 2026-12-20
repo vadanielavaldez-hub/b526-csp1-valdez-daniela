@@ -67,6 +67,7 @@ public class ArtistView {
         }
     }
 
+
     public void displayAllArtists() {
         printArtistTable("\n----- Active Artists -----", artistService.getAllActiveArtists(), "No active artists found.");
     }

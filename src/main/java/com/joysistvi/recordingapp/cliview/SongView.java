@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Scanner;
 
 public class SongView {
-
     private final SongService songService;
     private final Scanner scanner;
 
@@ -17,149 +16,229 @@ public class SongView {
 
     public void handleMenu() {
         while (true) {
-            System.out.println("\n=== Song Menu ===");
-            System.out.println("1. View Active Songs");
-            System.out.println("2. View Archived Songs");
-            System.out.println("3. Add Song");
-            System.out.println("4. Update Song");
-            System.out.println("5. Search Song by Title");
-            System.out.println("6. Archive Song");
-            System.out.println("7. Restore Song");
-            System.out.println("8. Delete Song Permanently");
+            System.out.println("\n=== SONG MANAGEMENT ===");
+            System.out.println("1. View All Active Songs");
+            System.out.println("2. Create Song");
+            System.out.println("3. Update Song");
+            System.out.println("4. Search Songs");
+            System.out.println("5. Archive Song");
+            System.out.println("6. Restore Song");
+            System.out.println("7. Delete Song");
             System.out.println("0. Back");
-            System.out.print("Choice: ");
 
-            String input = scanner.nextLine().trim();
-            switch (input) {
-                case "1" -> displayAllSongs();
-                case "2" -> displayArchivedSongs();
-                case "3" -> promptCreateSong();
-                case "4" -> promptUpdateSong();
-                case "5" -> promptSearchSongs();
-                case "6" -> promptArchiveSong();
-                case "7" -> promptRestoreSong();
-                case "8" -> promptDeleteSong();
-                case "0" -> {
+            int choice = promptForInt("Choose an option: ");
+            switch (choice) {
+                case 1:
+                    displayAllSongs();
+                    pressEnterToContinue();
+                    break;
+                case 2:
+                    promptCreateSong();
+                    pressEnterToContinue();
+                    break;
+                case 3:
+                    promptUpdateSong();
+                    pressEnterToContinue();
+                    break;
+                case 4:
+                    promptSearchSongs();
+                    pressEnterToContinue();
+                    break;
+                case 5:
+                    promptArchiveSong();
+                    pressEnterToContinue();
+                    break;
+                case 6:
+                    promptRestoreSong();
+                    pressEnterToContinue();
+                    break;
+                case 7:
+                    promptDeleteSong();
+                    pressEnterToContinue();
+                    break;
+                case 0:
                     return;
-                }
-                default -> System.out.println("Invalid choice.");
+                default:
+                    System.out.println("Invalid option. Please try again.");
+                    pressEnterToContinue();
+                    break;
             }
         }
     }
 
     public void displayAllSongs() {
-        printSongs(songService.getAllActiveSongs(), "No active songs found.");
-    }
-
-    public void displayArchivedSongs() {
-        printSongs(songService.getAllArchivedSongs(), "No archived songs found.");
+        printSongListTable("----- Active Songs -----", songService.getAllActiveSongs());
     }
 
     public void promptCreateSong() {
-        System.out.print("Song title: ");
+        System.out.println("\n--- Create Song ---");
+        System.out.print("Enter song title: ");
         String title = scanner.nextLine();
-        System.out.print("Genre: ");
+        System.out.print("Enter genre: ");
         String genre = scanner.nextLine();
-        System.out.print("Length (e.g. 3:45): ");
+        System.out.print("Enter length (e.g. 3:45): ");
         String length = scanner.nextLine();
-        int albumId = readInt("Album ID: ");
+        int albumId = promptForInt("Enter album ID: ");
 
-        boolean saved = songService.createSong(title, genre, length, albumId);
-        System.out.println(saved ? "Song added." : "Failed to add song.");
+        if (songService.createSong(title, genre, length, albumId)) {
+            System.out.println("Song created successfully.");
+        } else {
+            System.out.println("Failed to create song.");
+        }
     }
 
     public void promptUpdateSong() {
-        List<Song> active = songService.getAllActiveSongs();
-        if (active == null || active.isEmpty()) {
-            System.out.println("No active songs to update.");
+        System.out.println("\n=== UPDATE SONG ===");
+        displayAllSongs();
+        int id = promptForInt("Enter Song ID to update: ");
+        Song existingSong = songService.findById(id);
+
+        if (existingSong == null) {
+            System.out.println("Song with ID " + id + " not found.");
             return;
         }
-        printSongs(active, "No active songs found.");
 
-        int id = readInt("Song ID to update: ");
-        System.out.print("New song title: ");
-        String title = scanner.nextLine();
-        System.out.print("New genre: ");
-        String genre = scanner.nextLine();
-        System.out.print("New length (e.g. 3:45): ");
-        String length = scanner.nextLine();
-        int albumId = readInt("New album ID: ");
+        String title = promptOptionalString("Song Title", existingSong.getTitle());
+        String genre = promptOptionalString("Genre", existingSong.getGenre());
+        String length = promptOptionalString("Length (e.g. 03:45)", existingSong.getLength());
+        int albumId = promptOptionalInt("Album ID", existingSong.getAlbumId());
 
-        boolean updated = songService.updateSong(id, title, genre, length, albumId);
-        System.out.println(updated ? "Song updated." : "Failed to update song.");
-    }
+        // Kung individual parameters ang tinatanggap ng songService.updateSong mo:
+        songService.updateSong(id, title, genre, length, albumId);
 
-    public void promptDeleteSong() {
-        List<Song> active = songService.getAllActiveSongs();
-        if (active == null || active.isEmpty()) {
-            System.out.println("No active songs to delete.");
-            return;
-        }
-        printSongs(active, "No active songs found.");
+        // O kung Song object ang tinatanggap ng songService.updateSong mo:
+        // existingSong.setTitle(title);
+        // existingSong.setGenre(genre);
+        // existingSong.setLength(length);
+        // existingSong.setAlbumId(albumId);
+        // songService.updateSong(existingSong);
 
-        int id = readInt("Song ID to delete permanently: ");
-        boolean ok = songService.deleteSong(id);
-        System.out.println(ok ? "Song deleted." : "Failed to delete song.");
-    }
-
-    public void promptArchiveSong() {
-        List<Song> active = songService.getAllActiveSongs();
-        if (active == null || active.isEmpty()) {
-            System.out.println("No active songs to archive.");
-            return;
-        }
-        printSongs(active, "No active songs found.");
-
-        int id = readInt("Song ID to archive: ");
-        boolean ok = songService.archiveSong(id);
-        System.out.println(ok ? "Song archived." : "Failed to archive song.");
-    }
-
-    public void promptRestoreSong() {
-        List<Song> archived = songService.getAllArchivedSongs();
-        if (archived == null || archived.isEmpty()) {
-            System.out.println("No archived songs to restore.");
-            return;
-        }
-        printSongs(archived, "No archived songs found.");
-
-        int id = readInt("Song ID to restore: ");
-        boolean ok = songService.restoreSong(id);
-        System.out.println(ok ? "Song restored." : "Failed to restore song.");
+        System.out.println("Song updated successfully.");
     }
 
     public void promptSearchSongs() {
-        System.out.print("Keyword: ");
+        System.out.println("\n--- Search Songs ---");
+        System.out.print("Enter keyword: ");
         String keyword = scanner.nextLine();
-        printSongs(songService.searchSongs(keyword), "No matching songs found.");
+        printSongListTable("----- Search Results -----", songService.searchSongs(keyword));
     }
 
-    private void printSongs(List<Song> songs, String emptyMessage) {
-        if (songs == null || songs.isEmpty()) {
-            System.out.println(emptyMessage);
+    public void promptArchiveSong() {
+        System.out.println("\n--- Archive Song ---");
+        int id = promptForInt("Enter song ID to archive: ");
+        if (songService.archiveSong(id)) {
+            System.out.println("Song archived successfully.");
+        } else {
+            System.out.println("Failed to archive song.");
+        }
+    }
+
+    public void promptRestoreSong() {
+        System.out.println("\n--- Restore Song ---");
+        List<Song> archived = songService.getAllArchivedSongs();
+        if (archived.isEmpty()) {
+            System.out.println("No archived songs found.");
             return;
         }
-        for (Song song : songs) {
-            String albumLabel = song.getAlbumName() != null ? song.getAlbumName() : "N/A";
-            System.out.printf("ID: %d | Title: %s | Genre: %s | Length: %s | Album: %s (ID: %d) | Archived: %s%n",
-                    song.getId(),
-                    song.getTitle(),
-                    song.getGenre(),
-                    song.getLength(),
-                    albumLabel,
-                    song.getAlbumId(),
-                    song.isArchived() ? "Yes" : "No");
+        printSongListTable("----- Archived Songs -----", archived);
+        int id = promptForInt("Enter song ID to restore: ");
+        if (songService.restoreSong(id)) {
+            System.out.println("Song restored successfully.");
+        } else {
+            System.out.println("Failed to restore song.");
         }
     }
 
-    private int readInt(String prompt) {
+    public void promptDeleteSong() {
+        System.out.println("\n--- Delete Song ---");
+        int id = promptForInt("Enter song ID to delete permanently: ");
+        if (songService.deleteSong(id)) {
+            System.out.println("Song deleted successfully.");
+        } else {
+            System.out.println("Failed to delete song.");
+        }
+    }
+
+    // Para sa String fields: blank / Enter = retain current value
+    private String promptOptionalString(String label, String currentValue) {
+        System.out.print(label + " [" + currentValue + "] (Enter to keep): ");
+        String input = scanner.nextLine().trim();
+        return input.isEmpty() ? currentValue : input;
+    }
+
+    // Para int fields (hal. length, releaseYear, ID): blank / Enter = retain current value
+    private int promptOptionalInt(String label, int currentValue) {
         while (true) {
-            System.out.print(prompt);
-            String line = scanner.nextLine().trim();
+            System.out.print(label + " [" + currentValue + "] (Enter to keep): ");
+            String input = scanner.nextLine().trim();
+            if (input.isEmpty()) {
+                return currentValue;
+            }
             try {
-                return Integer.parseInt(line);
+                return Integer.parseInt(input);
             } catch (NumberFormatException e) {
-                System.out.println("Please enter a valid number.");
+                System.out.println("Invalid input. Enter a valid number or press Enter to keep [" + currentValue + "].");
+            }
+        }
+    }
+
+    private void printSongListTable(String header, List<Song> songs) {
+        String border = "+-------+------------------------+-----------------+----------+----------------------+";
+
+        System.out.println("\n" + header);
+        System.out.println(border);
+        System.out.printf("| %-5s | %-22s | %-15s | %-8s | %-20s |%n",
+                "ID", "Title", "Genre", "Length", "Album");
+        System.out.println(border);
+
+        if (songs == null || songs.isEmpty()) {
+            System.out.printf("| %-84s |%n", truncate("No songs found.", 84));
+            System.out.println(border);
+            return;
+        }
+
+        for (Song s : songs) {
+            String title = s.getTitle() != null ? s.getTitle() : "";
+            String genre = s.getGenre() != null ? s.getGenre() : "";
+            String album = s.getAlbumName() != null ? s.getAlbumName() : "";
+
+            System.out.printf("| %-5d | %-22s | %-15s | %-8s | %-20s |%n",
+                    s.getId(),
+                    truncate(title, 22),
+                    truncate(genre, 15),
+                    s.getLength(),
+                    truncate(album, 20));
+        }
+
+        System.out.println(border);
+    }
+
+    private String truncate(String text, int maxLength) {
+        if (text == null) {
+            return "";
+        }
+        if (text.length() <= maxLength) {
+            return text;
+        }
+        if (maxLength <= 3) {
+            return text.substring(0, maxLength);
+        }
+        return text.substring(0, maxLength - 3) + "...";
+    }
+
+    private void pressEnterToContinue() {
+        System.out.print("\nPress Enter to continue...");
+        scanner.nextLine();
+    }
+
+    private int promptForInt(String promptMessage) {
+        while (true) {
+            System.out.print(promptMessage);
+            String input = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a valid number.");
             }
         }
     }

@@ -1,31 +1,33 @@
 package com.joysistvi.recordingapp.model;
 
-// Model -> representing database entities
 public class Song {
-
     private int id;
     private String title;
     private String genre;
     private String length;
     private int albumId;
     private String albumName;
-    private boolean archived;
 
-    public Song(String title, String genre, String length, int albumId) {
-        this.title = title;
-        this.genre = genre;
-        this.length = length;
-        this.albumId = albumId;
+
+    public Song() {
     }
 
-    public Song(int id, String title, String genre, String length, int albumId, String albumName, boolean archived) {
+    public Song(int id, String title, String genre, String length, int albumId, String albumName) {
         this.id = id;
         this.title = title;
         this.genre = genre;
         this.length = length;
         this.albumId = albumId;
         this.albumName = albumName;
-        this.archived = archived;
+    }
+
+    public Song(String title, String genre, String length, int albumId, String albumName) {
+        this.title = title;
+        this.genre = genre;
+        this.length = length;
+        this.albumId = albumId;
+        this.albumName = albumName;
+
     }
 
     public int getId() {
@@ -76,15 +78,5 @@ public class Song {
         this.albumName = albumName;
     }
 
-    public boolean isArchived() {
-        return archived;
-    }
 
-    public boolean getArchived() {
-        return archived;
-    }
-
-    public void setArchived(boolean archived) {
-        this.archived = archived;
-    }
 }
