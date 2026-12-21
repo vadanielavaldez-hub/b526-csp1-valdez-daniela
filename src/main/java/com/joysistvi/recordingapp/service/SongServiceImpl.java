@@ -88,7 +88,7 @@ public class SongServiceImpl implements SongService {
 
     // Sa SongServiceImpl
     @Override
-    public Song findById(int id) {
+    public Song getSongById(int id) {
         if (id <= 0) {
             return null;
         }
@@ -104,8 +104,8 @@ public class SongServiceImpl implements SongService {
             System.out.println("Validation Error: Genre cannot be blank.");
             return false;
         }
-        if (length == null || length.trim().isEmpty()) {
-            System.out.println("Validation Error: Song length cannot be blank.");
+        if (length == null || !length.trim().matches("\\d{1,7}:[0-5]\\d")) {
+            System.out.println("Validation Error: Song length must use M:SS format (seconds 00-59, max 10 characters).");
             return false;
         }
         if (albumId <= 0) {

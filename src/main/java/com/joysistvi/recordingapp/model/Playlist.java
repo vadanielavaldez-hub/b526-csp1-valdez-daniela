@@ -5,7 +5,6 @@ public class Playlist {
     private String name;
     private int userId;
     private boolean archived;
-    private String username;
 
     public Playlist() {
     }
@@ -17,12 +16,15 @@ public class Playlist {
         this.archived = archived;
     }
 
-    public Playlist(int id, String name, int userId, boolean archived, String username) {
+    public Playlist(int id, String name, int userId) {
         this.id = id;
         this.name = name;
         this.userId = userId;
-        this.archived = archived;
-        this.username = username;
+    }
+
+    public Playlist(String name, int userId) {
+        this.name = name;
+        this.userId = userId;
     }
 
     public int getId() {
@@ -55,13 +57,5 @@ public class Playlist {
 
     public void setArchived(boolean archived) {
         this.archived = archived;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
     }
 }

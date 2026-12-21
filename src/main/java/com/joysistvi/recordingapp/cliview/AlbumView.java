@@ -89,7 +89,7 @@ public class AlbumView {
         System.out.println("\n=== UPDATE Album ===");
         displayAllAlbums();
         int id = promptForInt("Enter Album ID to update: ");
-        Album existingAlbum = albumService.findById(id);
+        Album existingAlbum = albumService.getAlbumById(id);
 
         if (existingAlbum == null) {
             System.out.println("Album with ID " + id + " not found.");
@@ -104,8 +104,12 @@ public class AlbumView {
         existingAlbum.setYear(year);
         existingAlbum.setArtistId(artistId);
 
-        albumService.updateAlbum(id, name, year, artistId);
-        System.out.println("Album updated successfully.");
+        boolean updated = albumService.updateAlbum(id, name, year, artistId);
+        if (updated) {
+            System.out.println("Album updated successfully.");
+        } else {
+            System.out.println("Album update failed.");
+        }
     }
 
     public void promptDeleteAlbum() {
@@ -117,7 +121,7 @@ public class AlbumView {
         if (deleted) {
             System.out.println("Album ID " + id + " deleted successfully!");
         } else {
-            System.out.println("No album deleted (check ID or input).");
+            System.out.println("No album deleted (check ID or linked songs).");
         }
     }
 
@@ -136,8 +140,7 @@ public class AlbumView {
 
     public void promptRestoreAlbum() {
         System.out.println("\n=== RESTORE Album ===");
-        List<Album> archivedAlbums = albumService.getAllArchivedAlbums();
-        printAlbumTable("\n----- Archived Albums -----", archivedAlbums, "No archived albums found.");
+        List<Album> archivedAlbums = displayArchivedAlbums();
 
         if (archivedAlbums == null || archivedAlbums.isEmpty()) {
             return;
@@ -150,6 +153,12 @@ public class AlbumView {
         } else {
             System.out.println("No archived album restored (check ID or input).");
         }
+    }
+
+    public List<Album> displayArchivedAlbums() {
+        List<Album> archivedAlbums = albumService.getAllArchivedAlbums();
+        printAlbumTable("\n----- Archived Albums -----", archivedAlbums, "No archived albums found.");
+        return archivedAlbums;
     }
 
     public void promptSearchAlbums() {

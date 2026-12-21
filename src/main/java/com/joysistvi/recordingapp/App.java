@@ -22,12 +22,8 @@ public class App {
     private final SongView songView;
     private final PlaylistView playlistView;
 
-    public App(Scanner scanner,
-               UserView userView,
-               ArtistView artistView,
-               AlbumView albumView,
-               SongView songView,
-               PlaylistView playlistView) {
+    public App(Scanner scanner, UserView userView, ArtistView artistView, AlbumView albumView,
+               SongView songView, PlaylistView playlistView) {
         this.scanner = scanner;
         this.userView = userView;
         this.artistView = artistView;
@@ -55,15 +51,15 @@ public class App {
         SongService songService = new SongServiceImpl(songRepository);
         SongView songView = new SongView(songService, scanner);
 
-        // 4. Wire User (Repository -> Service -> View)
+        // 4. Wire Playlist (Repository -> Service -> View)
+        PlaylistRepository playlistRepository = new PlaylistRepositoryImpl(db);
+        PlaylistService playlistService = new PlaylistServiceImpl(playlistRepository);
+        PlaylistView playlistView = new PlaylistView(playlistService, songService, scanner);
+
+        // 5. Wire User (Repository -> Service -> View)
         UserRepository userRepository = new UserRepositoryImpl(db);
         UserService userService = new UserServiceImpl(userRepository);
         UserView userView = new UserView(userService, scanner);
-
-        // 5. Wire Playlist (Repository -> Service -> View)
-        PlaylistRepository playlistRepository = new PlaylistRepositoryImpl(db);
-        PlaylistService playlistService = new PlaylistServiceImpl(playlistRepository);
-        PlaylistView playlistView = new PlaylistView(playlistService, scanner);
 
         App app = new App(scanner, userView, artistView, albumView, songView, playlistView);
         app.run();
@@ -72,6 +68,7 @@ public class App {
     }
 
     public void run() {
+
         while (true) {
             User currentUser = showAuthMenuAndAuthenticate();
             if (currentUser == null) {
@@ -81,6 +78,7 @@ public class App {
             }
 
             clearScreen();
+            // Any logged-in user enter the album menu
             System.out.println("\nWelcome, " + currentUser.getUsername() + " (" + currentUser.getRole() + ")!");
             pressEnterToContinue();
 
@@ -116,11 +114,11 @@ public class App {
                 }
                 case 3 -> {
                     clearScreen();
-                    playlistView.handleMenu();
+                    playlistView.handleUserMenu(currentUser.getId());
                 }
                 case 4 -> {
                     clearScreen();
-                    // playlistView.handleManageSongsInPlaylist(currentUser.getId());
+                    playlistView.handleManageSongsInPlaylist(currentUser.getId());
                 }
                 case 0 -> {
                     clearScreen();
@@ -137,14 +135,12 @@ public class App {
     private void adminDashboard() {
         while (true) {
             clearScreen();
-
             System.out.println("\n=== ADMIN DASHBOARD ===");
             System.out.println("1. Songs Management");
             System.out.println("2. Artists Management");
             System.out.println("3. Albums Management");
             System.out.println("4. Users Management");
-            System.out.println("5. Playlist Management");
-            System.out.println("0. Back");
+            System.out.println("0. Logout");
 
             int choice = promptForInt("Choice: ");
 
@@ -161,13 +157,10 @@ public class App {
                     clearScreen();
                     albumView.handleMenu();
                 }
+
                 case 4 -> {
                     clearScreen();
                     userView.handleMenu();
-                }
-                case 5 -> {
-                    clearScreen();
-                    playlistView.handleMenu();
                 }
                 case 0 -> {
                     return;
@@ -179,6 +172,8 @@ public class App {
             }
         }
     }
+
+
 
     private void browseCatalog() {
         clearScreen();
@@ -206,9 +201,7 @@ public class App {
                 songView.displayAllSongs();
                 pressEnterToContinue();
             }
-            case 0 -> {
-                return;
-            }
+            case 0 -> { return; }
             default -> {
                 System.out.println("Invalid Choice: Please try again.");
                 pressEnterToContinue();
@@ -222,13 +215,14 @@ public class App {
             System.out.println("\n=== RECORDING STUDIO APP ===");
             System.out.println("1. Login");
             System.out.println("2. Register Account");
-            System.out.println("0. Exit");
+            System.out.println("3. Exit");
 
             int choice = promptForInt("Choose an option: ");
 
             switch (choice) {
                 case 1:
                     User loggedInUser = userView.promptLogin();
+
                     if (loggedInUser != null) {
                         return loggedInUser;
                     }
@@ -244,13 +238,17 @@ public class App {
                     System.out.println("Invalid option. Please try again.");
                     pressEnterToContinue();
             }
+
         }
     }
+
+
 
     private void pressEnterToContinue() {
         System.out.print("\nPress Enter to continue...");
         scanner.nextLine();
     }
+
 
     private int promptForInt(String promptMessage) {
         while (true) {
@@ -269,3 +267,60 @@ public class App {
         System.out.flush();
     }
 }
+
+
+/*
+===============================================================================
+                             Build &  Wiring Order (Bottom-Up)
+===============================================================================
+
+    Model
+    │
+    ▼
+    Repository
+     │
+     ▼
+    Service
+     │
+     ▼
+    View
+     │
+     ▼
+    Main Application (App)
+
+
+===============================================================================
+                    DATA FLOW (Top-Down)
+===============================================================================
+
+REQUEST FLOW (DML: Save / Insert / Update / Delete)
+
+User/App
+  ↓
+View
+  ↓
+Service
+  ↓
+Repository (DAO)
+  ↓
+Database
+
+
+RESPONSE FLOW (Retrieve / Search)
+
+Database
+  ↓
+Repository (DAO)
+  ↓
+Service
+  ↓
+View
+  ↓
+User
+
+
+5 Entities
+
+Lauren -> User's Entity
+
+ */

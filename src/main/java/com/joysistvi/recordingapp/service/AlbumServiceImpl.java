@@ -83,7 +83,7 @@ public class AlbumServiceImpl implements AlbumService {
 
     // Sa AlbumServiceImpl
     @Override
-    public Album findById(int id) {
+    public Album getAlbumById(int id) {
         if (id <= 0) {
             return null;
         }
